@@ -1,45 +1,25 @@
 package config
 
-import (
-	"gopkg.in/yaml.v3"
-	"os"
-)
-
 type Config struct {
-	Server ServerConfig
-	Routes []Routes
+	Server ServerConfig  `yaml:"server"`
+	Routes []RouteConfig `yaml:"routes"`
 }
 
 type ServerConfig struct {
-	Host string
-	Port int
+	Host string `yaml:"host"`
+	Port int    `yaml:"port"`
 }
 
-type Routes struct {
-	Name      string
-	Match     MatchConfig
-	Upstreams []UpstreamsConfig
+type RouteConfig struct {
+	Name      string           `yaml:"name"`
+	Match     MatchConfig      `yaml:"match"`
+	Upstreams []UpstreamConfig `yaml:"upstreams"`
 }
 
 type MatchConfig struct {
-	Path string
+	Path string `yaml:"path"`
 }
 
-type UpstreamsConfig struct {
-	Url string
-}
-
-func LoadConfig(path string) (*Config, error) {
-	f, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-
-	var c Config
-
-	if err := yaml.Unmarshal(f, &c); err != nil {
-		return nil, err
-	}
-
-	return &c, nil
+type UpstreamConfig struct {
+	URL string `yaml:"url"`
 }
