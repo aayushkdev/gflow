@@ -1,0 +1,27 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+
+routes:
+  - name: auth
+    match:
+      path: /auth/*
+
+    upstreams:
+      - url: http://localhost:9000
+
+  - name: users
+    match:
+      path: /users/*
+
+    upstreams:
+      - url: http://localhost:9001
+      - url: http://localhost:9002
+
+  - name: products
+    match:
+      path: /products/*
+
+    upstreams:
+      - url: http://localhost:9010
+      - url: http://localhost:9011
