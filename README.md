@@ -5,7 +5,7 @@ Simple API Gateway written in go
 ## Features
 
 - [x] Config
-- [ ] Routing
+- [x] Routing
 - [ ] Reverse Proxy
 
 - [ ] Auth

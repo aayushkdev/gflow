@@ -1,10 +1,40 @@
 package routers
 
 import (
-	"fmt"
 	"net/http"
+	"strings"
+
+	"github.com/aayushkdev/gflow/internal/config"
 )
 
-func Match(r *http.Request) {
-	fmt.Println(r)
+func MatchRoute(r *http.Request, routescfg []config.RouteConfig) (config.RouteConfig, bool) {
+
+	var bestRt config.RouteConfig
+	url := r.URL.Path
+	bestLength := 0
+	found := false
+
+	for _, rt := range routescfg {
+		route := rt.Match.Path
+
+		if strings.HasSuffix(route, "/*") {
+			prefix := strings.TrimSuffix(route, "/*")
+
+			if url == prefix || strings.HasPrefix(url, prefix+"/") {
+				if len(prefix) > bestLength {
+					found = true
+					bestLength = len(prefix)
+					bestRt = rt
+				}
+			}
+
+		} else {
+			if url == route {
+				return rt, true
+			}
+		}
+	}
+
+	return bestRt, found
+
 }

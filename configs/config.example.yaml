@@ -5,7 +5,7 @@ server:
 routes:
   - name: auth
     match:
-      path: /auth/*
+      path: /auth/login
 
     upstreams:
       - url: http://localhost:9000
@@ -20,7 +20,7 @@ routes:
 
   - name: products
     match:
-      path: /products/*
+      path: /users/callback
 
     upstreams:
       - url: http://localhost:9010

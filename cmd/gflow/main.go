@@ -16,7 +16,12 @@ func main() {
 	}
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		routers.Match(r)
+		matchedRoutes, found := routers.MatchRoute(r, config.Routes)
+		fmt.Println(matchedRoutes)
+
+		if !found {
+			http.Error(w, "Not Found", http.StatusNotFound)
+		}
 	})
 
 	address := config.Server.Host + ":" + strconv.Itoa(config.Server.Port)
