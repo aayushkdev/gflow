@@ -20,6 +20,10 @@ func MatchRoute(r *http.Request, routescfg []config.RouteConfig) (config.RouteCo
 		if strings.HasSuffix(route, "/*") {
 			prefix := strings.TrimSuffix(route, "/*")
 
+			if prefix == "" {
+				return rt, true
+			}
+
 			if url == prefix || strings.HasPrefix(url, prefix+"/") {
 				if len(prefix) > bestLength {
 					found = true

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -13,36 +13,37 @@ import (
 func main() {
 	config, err := config.LoadConfig("configs/config.example.yaml")
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
+	}
+
+	proxies := make(map[string]http.Handler)
+
+	for _, route := range config.Routes {
+		rp, err := proxy.NewReverseProxy(route.Upstreams)
+		if err != nil {
+			log.Fatalf("invalid upstream for route %q: %v", route.Name, err)
+		}
+
+		proxies[route.Name] = rp
 	}
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		matchedRoutes, found := routers.MatchRoute(r, config.Routes)
-		fmt.Println(matchedRoutes)
+		log.Print(matchedRoutes)
 
 		if !found {
 			http.Error(w, "Not Found", http.StatusNotFound)
 			return
 		}
 
-		if len(matchedRoutes.Upstreams) == 0 {
-			http.Error(w, "No upstream configured", http.StatusBadGateway)
-			return
-		}
-
-		rp, err := proxy.NewReverseProxy(w, r, matchedRoutes.Upstreams)
-
-		if err != nil {
-			http.Error(w, "Bad upstream url configured", http.StatusBadGateway)
-			return
-		}
+		rp := proxies[matchedRoutes.Name]
 
 		rp.ServeHTTP(w, r)
 
 	})
 
 	address := config.Server.Host + ":" + strconv.Itoa(config.Server.Port)
-	fmt.Println("Server running at:", address)
+	log.Print("Server running at:", address)
 	http.ListenAndServe(address, nil)
 
 }

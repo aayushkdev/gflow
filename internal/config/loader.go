@@ -1,8 +1,9 @@
 package config
 
 import (
-	"gopkg.in/yaml.v3"
 	"os"
+
+	"gopkg.in/yaml.v3"
 )
 
 func LoadConfig(path string) (*Config, error) {
@@ -14,6 +15,9 @@ func LoadConfig(path string) (*Config, error) {
 	var c Config
 
 	if err := yaml.Unmarshal(f, &c); err != nil {
+		return nil, err
+	}
+	if err := c.Validate(); err != nil {
 		return nil, err
 	}
 

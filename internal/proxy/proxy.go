@@ -1,23 +1,34 @@
 package proxy
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"sync/atomic"
 
 	"github.com/aayushkdev/gflow/internal/config"
 )
 
-func NewReverseProxy(w http.ResponseWriter, r *http.Request, routes []config.UpstreamConfig) (*httputil.ReverseProxy, error) {
-	route := routes[0]
-	target, err := url.Parse(route.URL)
+type roundRobinProxy struct {
+	proxies []*httputil.ReverseProxy
+	next    atomic.Uint64
+}
 
-	if err != nil {
-		return nil, err
+func NewReverseProxy(upstreams []config.UpstreamConfig) (http.Handler, error) {
+	proxies := make([]*httputil.ReverseProxy, 0, len(upstreams))
+	for i, upstream := range upstreams {
+		target, err := url.Parse(upstream.URL)
+		if err != nil {
+			return nil, fmt.Errorf("upstream %d: %w", i+1, err)
+		}
+		proxies = append(proxies, httputil.NewSingleHostReverseProxy(target))
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(target)
+	return &roundRobinProxy{proxies: proxies}, nil
+}
 
-	return proxy, nil
-
+func (p *roundRobinProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	index := (p.next.Add(1) - 1) % uint64(len(p.proxies))
+	p.proxies[index].ServeHTTP(w, r)
 }
